@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertible Bond Arbitrage Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Convertible Bond Arbitrage Calculator</h1>
+            <p class="subtitle">Calculate arbitrage opportunities and key metrics for convertible bonds</p>
+        </header>
+
+        <div class="calculator-wrapper">
+            <div class="input-section">
+                <h2>Bond Parameters</h2>
+                <form id="calculator-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bond_price">Bond Price ($)</label>
+                            <input type="number" id="bond_price" name="bond_price" step="0.01" value="100" required>
+                            <span class="help-text">Current market price of the convertible bond</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="face_value">Face Value ($)</label>
+                            <input type="number" id="face_value" name="face_value" step="0.01" value="1000" required>
+                            <span class="help-text">Par value of the bond</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="conversion_ratio">Conversion Ratio</label>
+                            <input type="number" id="conversion_ratio" name="conversion_ratio" step="0.01" value="10" required>
+                            <span class="help-text">Number of shares per bond</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stock_price">Stock Price ($)</label>
+                            <input type="number" id="stock_price" name="stock_price" step="0.01" value="120" required>
+                            <span class="help-text">Current market price of underlying stock</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="coupon_rate">Coupon Rate (%)</label>
+                            <input type="number" id="coupon_rate" name="coupon_rate" step="0.01" value="5.0">
+                            <span class="help-text">Annual coupon rate</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dividend_yield">Dividend Yield (%)</label>
+                            <input type="number" id="dividend_yield" name="dividend_yield" step="0.01" value="2.0">
+                            <span class="help-text">Annual dividend yield of underlying stock</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="years_to_maturity">Years to Maturity</label>
+                            <input type="number" id="years_to_maturity" name="years_to_maturity" step="0.1" value="2.0">
+                            <span class="help-text">Time remaining until bond maturity</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="risk_free_rate">Risk-Free Rate (%)</label>
+                            <input type="number" id="risk_free_rate" name="risk_free_rate" step="0.01" value="3.0">
+                            <span class="help-text">Risk-free interest rate (e.g., Treasury rate)</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="calculate-btn">Calculate Arbitrage Metrics</button>
+                </form>
+            </div>
+
+            <div class="results-section" id="results-section" style="display: none;">
+                <h2>Arbitrage Analysis Results</h2>
+                
+                <div class="arbitrage-alert" id="arbitrage-alert"></div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Conversion Value</div>
+                        <div class="metric-value" id="conversion_value">$0.00</div>
+                        <div class="metric-desc">Stock price × Conversion ratio</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Conversion Premium</div>
+                        <div class="metric-value" id="conversion_premium">0.00%</div>
+                        <div class="metric-desc">Premium paid over conversion value</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Parity</div>
+                        <div class="metric-value" id="parity">0.00%</div>
+                        <div class="metric-desc">Conversion value as % of bond price</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Investment Premium</div>
+                        <div class="metric-value" id="investment_premium">0.00%</div>
+                        <div class="metric-desc">Premium over face value</div>
+                    </div>
+
+                    <div class="metric-card highlight">
+                        <div class="metric-label">Arbitrage Profit</div>
+                        <div class="metric-value" id="arbitrage_profit">$0.00</div>
+                        <div class="metric-desc">Conversion value - Bond price</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Breakeven Stock Price</div>
+                        <div class="metric-value" id="breakeven_stock_price">$0.00</div>
+                        <div class="metric-desc">Stock price where bond = conversion value</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Current Yield</div>
+                        <div class="metric-value" id="current_yield">0.00%</div>
+                        <div class="metric-desc">Annual coupon / Bond price</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Yield Advantage</div>
+                        <div class="metric-value" id="yield_advantage">0.00%</div>
+                        <div class="metric-desc">Bond yield - Stock dividend yield</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Delta</div>
+                        <div class="metric-value" id="delta">0.000</div>
+                        <div class="metric-desc">Sensitivity to stock price changes</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Payback Period</div>
+                        <div class="metric-value" id="payback_period">N/A</div>
+                        <div class="metric-desc">Years to recover conversion premium</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('calculator-form');
+        const resultsSection = document.getElementById('results-section');
+        const arbitrageAlert = document.getElementById('arbitrage-alert');
+
+        // Real-time calculation on input change
+        const inputs = form.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('input', debounce(calculateMetrics, 500));
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            calculateMetrics();
+        });
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function calculateMetrics() {
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value || 0;
+            });
+
+            fetch('/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.error) {
+                    showError(result.error);
+                    return;
+                }
+                displayResults(result);
+            })
+            .catch(error => {
+                showError('Error calculating metrics: ' + error.message);
+            });
+        }
+
+        function displayResults(metrics) {
+            // Update all metric values
+            document.getElementById('conversion_value').textContent = '$' + metrics.conversion_value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('conversion_premium').textContent = metrics.conversion_premium.toFixed(2) + '%';
+            document.getElementById('parity').textContent = metrics.parity.toFixed(2) + '%';
+            document.getElementById('investment_premium').textContent = metrics.investment_premium.toFixed(2) + '%';
+            document.getElementById('arbitrage_profit').textContent = '$' + metrics.arbitrage_profit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('breakeven_stock_price').textContent = '$' + metrics.breakeven_stock_price.toFixed(2);
+            document.getElementById('current_yield').textContent = metrics.current_yield.toFixed(2) + '%';
+            document.getElementById('yield_advantage').textContent = metrics.yield_advantage.toFixed(2) + '%';
+            document.getElementById('delta').textContent = metrics.delta.toFixed(3);
+            document.getElementById('payback_period').textContent = metrics.payback_period ? metrics.payback_period.toFixed(2) + ' years' : 'N/A';
+
+            // Highlight arbitrage opportunity
+            const profitElement = document.getElementById('arbitrage_profit');
+            if (metrics.arbitrage_opportunity) {
+                profitElement.parentElement.classList.add('positive');
+                arbitrageAlert.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>Arbitrage Opportunity Detected!</strong> 
+                        You can profit $${metrics.arbitrage_profit.toFixed(2)} by buying the bond and converting to stock.
+                    </div>
+                `;
+            } else {
+                profitElement.parentElement.classList.remove('positive');
+                arbitrageAlert.innerHTML = `
+                    <div class="alert alert-info">
+                        No immediate arbitrage opportunity. The bond is trading at a premium to its conversion value.
+                    </div>
+                `;
+            }
+
+            // Show results section
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showError(message) {
+            arbitrageAlert.innerHTML = `
+                <div class="alert alert-error">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+            resultsSection.style.display = 'block';
+        }
+
+        // Initial calculation on page load
+        window.addEventListener('load', () => {
+            calculateMetrics();
+        });
+    </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-Inspired by Ed Thorp and Ken Griffin's first hedge fund in 1987, this project is an arbitrage calculator for pricing Asian bonds. It also allows comparisons against **Kynex Convertible Bonds**:
+Inspired by Ed Thorp and Ken Griffin's first fund in 1991, this project is an arbitrage calculator for pricing Asian bonds. It also allows comparisons against **Kynex Convertible Bonds**:
 
 https://www.kynex.com/Kynex.Apps.Web/Analytics/Convertibles/Welcome
 

@@ -1,5 +1,5 @@
-Inspired by Ed Thorp and Ken Griffin's first hedge fund in 1987, this is an arbitrage calculator that calculates asian bonds, and you can compare with Kynex Convertible Bonds:
+Inspired by Ed Thorp and Ken Griffin's first hedge fund in 1987, this project is an arbitrage calculator for pricing Asian bonds. It also allows comparisons against **Kynex Convertible Bonds**:
 
 https://www.kynex.com/Kynex.Apps.Web/Analytics/Convertibles/Welcome
 
-Kynex uses PDEs to map each bond price step, while ours we make a discrete assumption of a finite number which is arbitrary to each bond we calculate.
+Kynex uses PDEs (partial differential equations) to model each incremental bond price step. Our approach instead uses a discrete model with a finite number of steps, which can be chosen arbitrarily for each bond being evaluated.
